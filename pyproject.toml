@@ -13,7 +13,6 @@ keywords = ["innertube", "youtube", "youtubei", "python", "api", "client"]
 python = "^3.8"
 httpx = "^0.23.3"
 mediate = "^0.1.2"
-Flask = "^2.2.2"
 
 [tool.poetry.dev-dependencies]
 black = "^22.1.0"
@@ -33,5 +32,3 @@ warn_unused_configs = true
 warn_unused_ignores = true
 exclude = ["examples/"]
 
-[tool.vercel]
-entrypoint = "app:app"
