@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
-DURATION = re.compile(r"^\\d{1,3}:\\d{2}(?::\\d{2})?$")
+DURATION = re.compile(r"^\d{1,3}:\d{2}(?::\d{2})?$")
 
 
 def text_value(value):
@@ -59,7 +59,7 @@ def first_artist_text(node):
                     continue
                 if candidate.lower() in ("song", "video", "album", "playlist", "artist", "episode"):
                     continue
-                if DURATION.fullmatch(candidate) or re.search(r"\\bviews?\\b", candidate, re.I):
+                if DURATION.fullmatch(candidate) or re.search(r"\bviews?\b", candidate, re.I):
                     continue
                 return candidate
         for key in ("text", "title"):
