@@ -1,37 +1,45 @@
-[tool.poetry]
-name = "innertube"
-version = "2.1.19"
-description = "Python Client for Google's Private InnerTube API. Works with Youtube, YouTube Music and more!"
-authors = ["Tom Bulled <26026015+tombulled@users.noreply.github.com>"]
-license = "MIT"
-readme = "README.md"
-homepage = "https://pypi.org/project/innertube/"
-repository = "https://github.com/tombulled/innertube"
-keywords = ["innertube", "youtube", "youtubei", "python", "api", "client"]
+from flask import Flask, jsonify, request
 
-[tool.poetry.dependencies]
-python = "^3.8"
-httpx = "^0.23.3"
-mediate = "^0.1.2"
-Flask = "^3.1.0"
+app = Flask(__name__)
 
-[tool.poetry.dev-dependencies]
-black = "^22.1.0"
-mypy = "^0.941"
-pytest = "^7.1.1"
 
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
-[tool.mypy]
-check_untyped_defs = true
-ignore_missing_imports = true
-show_error_codes = true
-warn_redundant_casts = true
-warn_unused_configs = true
-warn_unused_ignores = true
-exclude = ["examples/"]
 
-[tool.vercel]
-entrypoint = "app:app"
+@app.route("/api/health", methods=["GET", "OPTIONS"])
+def health():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    return jsonify({
+        "ok": True,
+        "service": "innertube-search",
+        "version": "1.0.3"
+    })
+
+
+@app.route("/api/search", methods=["GET", "OPTIONS"])
+def search():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    query = (request.args.get("q") or "").strip()
+    if not query:
+        return jsonify({"error": "Missing required query parameter: q"}), 400
+    if len(query) > 200:
+        return jsonify({"error": "Query must be 200 characters or fewer"}), 400
+    try:
+        from innertube import InnerTube
+        client = InnerTube("WEB_REMIX")
+        result = client.search(query=query)
+        return jsonify({"query": query, "results": result})
+    except Exception as exc:
+        app.logger.exception("InnerTube search failed")
+        return jsonify({
+            "error": "Search provider request failed",
+            "detail": str(exc)[:300]
+        }), 502
