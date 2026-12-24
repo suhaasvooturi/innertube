@@ -1,3 +1,14 @@
+[project]
+name = "innertube"
+version = "2.1.19"
+description = "Python Client for Google's Private InnerTube API. Works with Youtube, YouTube Music and more!"
+requires-python = ">=3.9"
+dependencies = [
+    "httpx>=0.23.3,<0.24.0",
+    "mediate>=0.1.2,<0.2.0",
+    "Flask>=3.1.0,<4.0"
+]
+
 [tool.poetry]
 name = "innertube"
 version = "2.1.19"
