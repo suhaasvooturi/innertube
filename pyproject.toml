@@ -13,12 +13,12 @@ keywords = ["innertube", "youtube", "youtubei", "python", "api", "client"]
 python = "^3.8"
 httpx = "^0.23.3"
 mediate = "^0.1.2"
+Flask = "^3.1.0"
 
 [tool.poetry.dev-dependencies]
 black = "^22.1.0"
 mypy = "^0.941"
 pytest = "^7.1.1"
-Flask = "^2.1.2"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
