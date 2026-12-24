@@ -44,6 +44,40 @@ def first_text(node):
     return ""
 
 
+def first_artist_text(node):
+    if isinstance(node, dict):
+        runs = node.get("runs")
+        if isinstance(runs, list):
+            for run in runs:
+                if not isinstance(run, dict):
+                    continue
+                candidate = run.get("text", "")
+                if not isinstance(candidate, str):
+                    continue
+                candidate = candidate.strip()
+                if not candidate or candidate in ("•", "·", "-", "|"):
+                    continue
+                if candidate.lower() in ("song", "video", "album", "playlist", "artist", "episode"):
+                    continue
+                if DURATION.fullmatch(candidate) or re.search(r"\\bviews?\\b", candidate, re.I):
+                    continue
+                return candidate
+        for key in ("text", "title"):
+            candidate = node.get(key)
+            if isinstance(candidate, str) and candidate.strip():
+                return candidate.strip()
+        for child in node.values():
+            candidate = first_artist_text(child)
+            if candidate:
+                return candidate
+    elif isinstance(node, list):
+        for child in node:
+            candidate = first_artist_text(child)
+            if candidate:
+                return candidate
+    return ""
+
+
 def first_video_id(node):
     if isinstance(node, dict):
         value = node.get("videoId")
@@ -145,7 +179,7 @@ def renderer_to_item(renderer):
     )
     artist = text_value(owner)
     if not artist and isinstance(columns, list) and len(columns) > 1:
-        artist = first_text(columns[1])
+        artist = first_artist_text(columns[1])
 
     duration_text = text_value(renderer.get("lengthText")) or find_duration(renderer)
     if not title.strip():
@@ -199,7 +233,7 @@ class handler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "ok": True,
                 "service": "innertube-search",
-                "version": "1.3.0",
+                "version": "1.3.1",
             })
             return
 
