@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
@@ -146,9 +147,7 @@ def renderer_to_item(renderer):
     if not artist and isinstance(columns, list) and len(columns) > 1:
         artist = first_text(columns[1])
 
-    duration_text = text_value(renderer.get("lengthText")) or find_duration(
-        renderer.get("fixedColumns", []) + (columns if isinstance(columns, list) else [])
-    )
+    duration_text = text_value(renderer.get("lengthText")) or find_duration(renderer)
     if not title.strip():
         return None
 
@@ -233,7 +232,7 @@ class handler(BaseHTTPRequestHandler):
                 "playbackAvailable": False,
             })
         except Exception:
-            self.log_exception("InnerTube metadata search failed")
+            logging.exception("InnerTube metadata search failed")
             self._send_json(502, {
                 "error": "Search provider request failed",
                 "items": [],
@@ -241,4 +240,8 @@ class handler(BaseHTTPRequestHandler):
             })
 
     def do_OPTIONS(self):
-        self._send_json(204, {})
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
