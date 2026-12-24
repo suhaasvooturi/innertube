@@ -34,4 +34,4 @@ warn_unused_ignores = true
 exclude = ["examples/"]
 
 [tool.vercel]
-entrypoint = "api.index:app"
+entrypoint = "app:app"
