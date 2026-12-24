@@ -1,3 +1,2 @@
-Flask==3.1.0
 httpx==0.23.3
 mediate==0.1.7
