@@ -1,8 +1,7 @@
-import os
 from flask import Flask, jsonify, request
-from innertube import InnerTube
 
 app = Flask(__name__)
+
 
 @app.after_request
 def add_cors_headers(response):
@@ -12,11 +11,17 @@ def add_cors_headers(response):
     response.headers["Cache-Control"] = "no-store"
     return response
 
+
 @app.route("/api/health", methods=["GET", "OPTIONS"])
 def health():
     if request.method == "OPTIONS":
         return ("", 204)
-    return jsonify({"ok": True, "service": "innertube-search", "version": "1.0.0"})
+    return jsonify({
+        "ok": True,
+        "service": "innertube-search",
+        "version": "1.0.1"
+    })
+
 
 @app.route("/api/search", methods=["GET", "OPTIONS"])
 def search():
@@ -30,6 +35,9 @@ def search():
         return jsonify({"error": "Query must be 200 characters or fewer"}), 400
 
     try:
+        # Import lazily so a provider/library import issue cannot crash health checks.
+        from innertube import InnerTube
+
         client = InnerTube("WEB_REMIX")
         result = client.search(query=query)
         return jsonify({"query": query, "results": result})
